@@ -8,7 +8,7 @@
 #include "time.h"
 #include "stdlib.h"
 
-#include "atm90e26.h"
+#include "ATM90E26.h"
 #include "my_gpio.h"
 
 static const char *TAG = "ATM90E26";
