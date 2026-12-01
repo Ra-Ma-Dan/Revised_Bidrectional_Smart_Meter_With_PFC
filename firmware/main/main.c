@@ -16,18 +16,17 @@
 
 static const char *TAG = "App Main";
 QueueHandle_t recharge_queue = NULL;
-pzem_data_t live_pfc_data;
+atm90e26_data_t live_pfc_data;
 
 //1 Read Parameters form Sensor
 void energy_sensor_task(void *pvParameters) {
     atm90e26_data_t readings;
 
     while (1) {
-        //if (pzem_read_data(&readings) == ESP_OK) {
-        if (random_pzem_reading(&readings) == ESP_OK) {
+        //if atm90e26_read_data(&readings) == ESP_OK) {
+        if (atm90e26_random_data(&readings) == ESP_OK) {
                 
-            live_pfc_data = readings;
-
+            
             // Optional: Calculate energy metrics consumption drop rates
             // If active load consumption exists, draw against balance reserves
             if (readings.power > 0.1f) {
@@ -35,16 +34,21 @@ void energy_sensor_task(void *pvParameters) {
                 // e.g., ₦50 per kWh -> (Power in W / 1000) * (Hours) * Cost
                 float energy_kwh = (readings.power / 1000.0f) * (1.0f / 3600.0f);
                 float cost_per_sec = energy_kwh * POWER_TARIFF;
+
+                readings.energy = energy_kwh;
+
                 if (credit_balance > cost_per_sec) {
                     credit_balance -= cost_per_sec;
                 } else {
                     credit_balance = 0.0f;
                 }                
             }
+
+            live_pfc_data = readings;
         } else {
             ESP_LOGW(TAG, "Telemetry link dropped. Re-checking device bus...");
         }
-        vTaskDelay(pdMS_TO_TICKS(3000)); //3 secs between readings. to be changed for real PZEM sensor
+        vTaskDelay(pdMS_TO_TICKS(3000)); //3 secs between readings. to be changed for real ATM90E26 sensor
     }
 }
 
@@ -122,8 +126,8 @@ void app_main(void)
     // 2. Fire up the clock synchronizer when Wi-Fi connects
     init_system_clock_sntp();
     // 3. Launch the background logging task thread
-    // if (pzem_init() != ESP_OK){
-        //     ESP_LOGI(TAG, "Failed to initialized PZEM sensor");
+    // if (atm90e26_init() != ESP_OK){
+        //     ESP_LOGI(TAG, "Failed to initialized atm90e26 sensor");
         // }
         
         xTaskCreatePinnedToCore(power_factor_correction_task, "Power_Factor_Correction", 4096, NULL, 5, NULL, 1);

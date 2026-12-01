@@ -5,6 +5,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#include "time.h"
+#include "stdlib.h"
+
 #include "atm90e26.h"
 #include "my_gpio.h"
 
@@ -74,6 +77,9 @@ static const char *TAG = "ATM90E26";
 #define CAL_MMODE       0x9422
 #define CAL_U_GAIN      0x6720
 #define CAL_I_GAIN_L    0x7A13
+
+
+srand(time(NULL));
 
 static spi_device_handle_t atm_spi_handle = NULL;
 static float accumulated_energy_wh = 0.0f;
@@ -262,4 +268,28 @@ esp_err_t atm90e26_reset_energy(void) {
     (void)atm90e26_read(REG_APENERGY);
     accumulated_energy_wh = 0.0f;
     return ESP_OK;
+}
+
+float random_num(int min, int max){
+    float num = (rand() % max - min) + min;
+    
+    return num;
+}
+
+esp_err_t atm90e26_random_data(atm90e26_data_t *data){
+    float current = random_num(10, 40);
+    float voltage = random_num(220, 250);
+    float pf = random_num(0, 1);
+    float active_power = current * voltage;
+    float freq = random_num(49, 50);
+    float reactive_p = active_power * pf;
+    float total_p = active_power + reactive_p;
+
+    data->current = current;
+    data->frequency = freq;
+    data->voltage = voltage;
+    data->power_factor = pf;
+    data->apparent_power = total_p;
+    data->reactive_power = apparent_p;
+    data->power = active_power;
 }

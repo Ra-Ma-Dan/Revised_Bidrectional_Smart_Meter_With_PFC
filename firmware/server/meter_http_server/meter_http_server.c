@@ -136,12 +136,12 @@ static esp_err_t data_get_handler(httpd_req_t *request)
     return ESP_OK;
 }
 
-// 4. New POST handler to clear the PZEM accumulated chip registers
+// 4. New POST handler to clear the ATM90E26 accumulated chip registers
 static esp_err_t reset_post_handler(httpd_req_t *request)
  {
     ESP_LOGI(TAG, "Web request received: Resetting energy metrics...");
     
-    if (pzem_reset_energy() == ESP_OK) {
+    if (atm90e26_reset_energy() == ESP_OK) {
         httpd_resp_set_status(request, "200 OK");
         httpd_resp_send(request, "Reset Successful", HTTPD_RESP_USE_STRLEN);
         return ESP_OK;

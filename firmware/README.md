@@ -1,9 +1,9 @@
 # Smart-Energy-Meter-With-Power-Factor-Correction
-An ESP-IDF 6.1.0 IoT Smart Energy Meter application utilizing the PZEM-004T sensor to measure live AC electrical telemetry. Features dynamic credit token balance enforcement, low-balance load shedding via an automatic relay trip interlock, and an optimized 4-bank Caps for Power Factor Correction (PFC) system and a Local web Dashboard
+An ESP-IDF 6.1.0 IoT Smart Energy Meter application utilizing the ATM90E26-YU sensor to measure live AC electrical telemetry. Features dynamic credit token balance enforcement, low-balance load shedding via an automatic relay trip interlock, and an optimized 4-bank Caps for Power Factor Correction (PFC) system and a Local web Dashboard
 
 # IoT Smart Energy Meter & Automated PFC Controller
 
-A production-grade, asynchronous firmware application built with **ESP-IDF 5.x** for the ESP32 platform. This project implements an advanced household digital prepay energy meter using the **PZEM-004T V3.0** sensor module. It natively tracks live electrical statistics, enforces prepaid credit caps, manages safety interlocks, and features a multi-stage **Binary Combinatorial Power Factor Correction (PFC)** engine managing 4 distinct unequal capacitor banks.
+A production-grade, asynchronous firmware application built with **ESP-IDF 5.x** for the ESP32 platform. This project implements an advanced household digital prepay energy meter using the **ATM90E26-YU** sensor module. It natively tracks live electrical statistics, enforces prepaid credit caps, manages safety interlocks, and features a multi-stage **Binary Combinatorial Power Factor Correction (PFC)** engine managing 4 distinct unequal capacitor banks.
 
 ## 🚀 Key Features
 
@@ -22,8 +22,10 @@ The firmware allocates isolated FreeRTOS tasks with asymmetric priority bands to
 
 | Component | ESP32 GPIO | Direction | Purpose |
 | :--- | :---: | :---: | :--- |
-| **PZEM-004T RX** | GPIO 16 | Input | Receives telemetry frames from the sensor |
-| **PZEM-004T TX** | GPIO 17 | Output | Transmits Modbus command frames to the sensor |
+| **ATM-MOSI-PIN** | GPIO 16 | Input | Receives telemetry frames from the sensor |
+| **ATM-MISO-PIN** | GPIO 17 | Output | Transmits Modbus command frames to the sensor |
+| **ATM-CS-PIN** | GPIO 17 | Output | Transmits Modbus command frames to the sensor |
+| **ATM-CLK-PIN** | GPIO 17 | Output | Transmits Modbus command frames to the sensor |
 | **Main Power Relay** | GPIO 18 | Output | Active-HIGH line master distribution contactor |
 | **Capacitor Bank 1** | GPIO 19 | Output | Relay drive for Bank 1 (Lowest value) |
 | **Capacitor Bank 2** | GPIO 21 | Output | Relay drive for Bank 2 |
@@ -116,7 +118,7 @@ The firmware allocates isolated FreeRTOS tasks with asymmetric priority bands to
 ### Prerequisites
 1. Install the official [ESP-IDF toolchain](https://espressif.com) (v6.1.0 or later recommended).
 2. Wokwi extension in vscode for simulatoin if no hardware is available
-3. Wire up your ESP32 devkit to the PZEM-004T module (Ensure the PZEM is powered with 5V VCC to drive its optical isolation chips, and use a pull-up resistor on the ESP32 TX line if frame timeouts happen). 
+3. Wire up your ESP32 devkit to the ATM90E26-YU module (Ensure the ATM90E26 is powered with 5V VCC to drive its optical isolation chips, and use a pull-up resistor on the ESP32 TX line if frame timeouts happen). 
                             if real hardware is present, comment out **line 26** in main function 
                             else leave the random generator to get random energy value
 
@@ -148,7 +150,7 @@ The embedded dashboard communicates via the following endpoints:
 *   `GET /data` - Returns standard JSON packet containing voltage, current, power, energy, frequency, power factor, credit, and an active capacitor selection bitmask.
 *   `POST /api/power?state=[1|0]` - Overrides master power relay operation permissions.
 *   `POST /api/recharge?amount=[value]` - Adds tokenized Naira funds to the local device memory stack.
-*   `POST /api/reset` - Commands the PZEM IC register stack to flush accumulated historical Watt-hour counters down to zero.
+*   `POST /api/reset` - Commands the ATM90E26 IC register stack to flush accumulated historical Watt-hour counters down to zero.
 
 ## 📄 License
 This project is licensed under the MIT License - see the LICENSE file for details.

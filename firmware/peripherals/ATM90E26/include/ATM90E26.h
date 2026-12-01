@@ -27,4 +27,6 @@ esp_err_t atm90e26_init(void);
 esp_err_t atm90e26_read_data(atm90e26_data_t *data);
 esp_err_t atm90e26_reset_energy(void);
 
+esp_err_t atm90e26_random_data(atm90e26_data_t *data);
+
 #endif // ATM90E26_H
