@@ -7,9 +7,6 @@
 
 #define ATM_SPI_HOST    SPI2_HOST
 #define ATM_CLK_SPEED   200000
-static spi_device_handle_t atm_spi = NULL;
-static float accumulated_energy_wh = 0.0f;
-
 
 typedef struct {
     float voltage;       // Volts (V)

@@ -17,6 +17,7 @@
 static const char *TAG = "App Main";
 QueueHandle_t recharge_queue = NULL;
 atm90e26_data_t live_pfc_data;
+int POWER_TARIFF = 220.0;
 
 //1 Read Parameters form Sensor
 void energy_sensor_task(void *pvParameters) {

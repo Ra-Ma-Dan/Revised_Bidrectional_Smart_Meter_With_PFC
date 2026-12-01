@@ -79,7 +79,6 @@ static const char *TAG = "ATM90E26";
 #define CAL_I_GAIN_L    0x7A13
 
 
-srand(time(NULL));
 
 static spi_device_handle_t atm_spi_handle = NULL;
 static float accumulated_energy_wh = 0.0f;
@@ -94,19 +93,19 @@ static uint16_t atm90e26_spi_transfer(uint8_t rw, uint8_t address, uint16_t val)
     tx_buf[0] = ((rw & 0x01) << 7) | (address & 0x7F);
     tx_buf[1] = (val >> 8) & 0xFF;
     tx_buf[2] = val & 0xFF;
-
+    
     spi_transaction_t trans = {
         .length = 24,
         .tx_buffer = tx_buf,
         .rx_buffer = rx_buf,
     };
-
+    
     esp_err_t ret = spi_device_polling_transmit(atm_spi_handle, &trans);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "SPI transfer failed: %s", esp_err_to_name(ret));
         return 0;
     }
-
+    
     return ((uint16_t)rx_buf[1] << 8) | rx_buf[2];
 }
 
@@ -127,7 +126,7 @@ static uint16_t atm90e26_read(uint8_t address) {
 static uint16_t calc_checksum(const uint16_t *regs, size_t count) {
     uint8_t low_sum = 0;
     uint8_t high_xor = 0;
-
+    
     for (size_t i = 0; i < count; i++) {
         uint8_t hi = (regs[i] >> 8) & 0xFF;
         uint8_t lo = regs[i] & 0xFF;
@@ -149,20 +148,20 @@ esp_err_t atm90e26_init(void) {
         .quadhd_io_num = -1,
         .max_transfer_sz = 32,
     };
-
+    
     esp_err_t err = spi_bus_initialize(ATM_SPI_HOST, &buscfg, SPI_DMA_DISABLED);
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
         ESP_LOGE(TAG, "SPI bus init failed: %s", esp_err_to_name(err));
         return err;
     }
-
+    
     spi_device_interface_config_t devcfg = {
         .clock_speed_hz = ATM_CLK_SPEED, // 200 kHz
         .mode = 3,                    // SPI Mode 3 (CPOL=1, CPHA=1)
         .spics_io_num = ATM_CS_PIN,
         .queue_size = 1,
     };
-
+    
     err = spi_bus_add_device(ATM_SPI_HOST, &devcfg, &atm_spi_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "SPI add device failed: %s", esp_err_to_name(err));
@@ -172,11 +171,11 @@ esp_err_t atm90e26_init(void) {
     // 1. Soft Reset
     atm90e26_write(REG_SOFTRESET, 0x789A);
     vTaskDelay(pdMS_TO_TICKS(50));
-
+    
     // 2. Enable Metering & Sag Threshold
     atm90e26_write(REG_FUNCEN, 0x0030);
     atm90e26_write(REG_SAGTH, 0x1F2F);
-
+    
     // 3. Metering Calibration (0x21 - 0x2B)
     atm90e26_write(REG_CALSTART, 0x5678);
     uint16_t cal_regs[11] = {
@@ -192,14 +191,14 @@ esp_err_t atm90e26_init(void) {
         0x0000,         // 0x2A
         CAL_MMODE       // 0x2B
     };
-
+    
     for (uint8_t i = 0; i < 11; i++) {
         atm90e26_write(REG_PLCONSTH + i, cal_regs[i]);
     }
     uint16_t cs1 = calc_checksum(cal_regs, 11);
     atm90e26_write(REG_CS1, cs1);
     atm90e26_write(REG_CALSTART, 0x8765);
-
+    
     // 4. Measurement Calibration (0x31 - 0x3A)
     atm90e26_write(REG_ADJSTART, 0x5678);
     uint16_t adj_regs[10] = {
@@ -214,23 +213,25 @@ esp_err_t atm90e26_init(void) {
         0x0000,         // 0x39
         0x0000          // 0x3A
     };
-
+    
     for (uint8_t i = 0; i < 10; i++) {
         atm90e26_write(REG_UGAIN + i, adj_regs[i]);
     }
     uint16_t cs2 = calc_checksum(adj_regs, 10);
     atm90e26_write(REG_CS2, cs2);
     atm90e26_write(REG_ADJSTART, 0x8765);
-
+    
     // 5. Check System Status
     uint16_t status = atm90e26_read(REG_SYSSTATUS);
     ESP_LOGI(TAG, "Initialized | SysStatus: 0x%04X | CS1: 0x%04X | CS2: 0x%04X", status, cs1, cs2);
-
+    
     if (status & 0xC000) {
         ESP_LOGE(TAG, "Checksum mismatch in ATM90E26! Verify SPI wiring and USEL=GND.");
         return ESP_FAIL;
     }
-
+    
+    srand((unsigned int)time(NULL));
+    
     return ESP_OK;
 }
 
@@ -270,18 +271,26 @@ esp_err_t atm90e26_reset_energy(void) {
     return ESP_OK;
 }
 
-float random_num(int min, int max){
-    float num = (rand() % max - min) + min;
+
+float gen_random_float(float min, float max){
+    double scale = ((double)rand() / (double)RAND_MAX);
+    float num = (float)((scale + min) * (max - min));
     
     return num;
 }
 
+// float random_num(int min, int max){
+//     float num = (rand() % max - min) + min;
+    
+//     return num;
+// }
+
 esp_err_t atm90e26_random_data(atm90e26_data_t *data){
-    float current = random_num(10, 40);
-    float voltage = random_num(220, 250);
-    float pf = random_num(0, 1);
+    float current = gen_random_float(10, 40);
+    float voltage = gen_random_float(220, 250);
+    float pf = gen_random_float(0, 1);
     float active_power = current * voltage;
-    float freq = random_num(49, 50);
+    float freq = gen_random_float(49, 50);
     float reactive_p = active_power * pf;
     float total_p = active_power + reactive_p;
 
@@ -290,6 +299,8 @@ esp_err_t atm90e26_random_data(atm90e26_data_t *data){
     data->voltage = voltage;
     data->power_factor = pf;
     data->apparent_power = total_p;
-    data->reactive_power = apparent_p;
+    data->reactive_power = reactive_p;
     data->power = active_power;
+
+    return ESP_OK;
 }
