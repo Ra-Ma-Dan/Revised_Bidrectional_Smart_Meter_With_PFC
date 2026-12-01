@@ -27,6 +27,12 @@
 #define UART_RX_PIN         GPIO_NUM_18
 #define UART_TX_PIN         GPIO_NUM_19
 
+//UART pins configurations
+#define ATM_MOSI_PIN       GPIO_NUM_34
+#define ATM_MISO_PIN       GPIO_NUM_35
+#define ATM_CLCK_PIN       GPIO_NUM_36
+#define ATM_CS_PIN         GPIO_NUM_40
+
 #define PF_TARGET_MAX  0.95f   // Upper safety limit: Disengage bank if PF climbs over this (prevents over-correction)
 #define MIN_LOAD_POWER 50.0f   // Minimum load in Watts before correction activates
 #define PF_TARGET_MIN  0.85f   // Lower limit: Engage bank if PF falls below this

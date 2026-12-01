@@ -2,10 +2,10 @@
 #define HTTP_SERVER_H
 
 #include "freertos/queue.h"
-#include "pzem_sensor.h"
+#include "ATM90E26.h"
 
 
-extern pzem_data_t live_pfc_data;
+extern atm90e26_data_t live_pfc_data;
 extern bool power_state;
 extern float credit_balance;
 extern float burn_rate_const;

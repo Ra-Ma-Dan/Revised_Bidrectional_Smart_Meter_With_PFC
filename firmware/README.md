@@ -7,7 +7,7 @@ A production-grade, asynchronous firmware application built with **ESP-IDF 5.x**
 
 ## 🚀 Key Features
 
-*   **PZEM-004T Modbus Engine:** Low-overhead UART driver performing asynchronous telemetry collection (Voltage, Current, Active Power, Frequency, Accumulated Wh Energy, and Power Factor).
+*   **ATM90E26-YU:** Low-overhead SPI driver performing asynchronous telemetry readings (Voltage, Current, Active and Reactive Power for both reverse and farward movement (Bidirectionality), Frequency, Accumulated Wh Energy, and signed Power Factor for lagging and leading determination).
 *   **Prepaid Credit Logic:** Dynamic deduction engine calculating usage costs in real-time. Automatically isolates line loads via a master high-power relay if balance hits the critical threshold (≤ ₦3.00).
 *   **Combinatorial PFC (Power Factor Correction):** Evaluates all \(2^4 = 16\) possible hardware relay permutation states to accurately balance reactive power (\(\text{VAR}\)) deficits down to individual microfarad (\(\mu\text{F}\)) values without inducing leading line states.
 *   **Embedded Web Dashboard:** Async JSON API server serving a fully responsive HTML5/CSS3/JS user interface embedded directly into the ESP32's flash array. Supports manual power overrides and secure digital credit keypad recharging.
@@ -83,11 +83,11 @@ The firmware allocates isolated FreeRTOS tasks with asymmetric priority bands to
 │   │   ├── pfc_task.c               # Power factor correction task (capacitor mask switching)
 │   │   └── include/
 │   │       └── pfc_task.h
-│   └── pzem_sensor/
+│   └── ATM90E26/
 │       ├── CMakeLists.txt
-│       ├── pzem_sensor.c            # Main energy sensor (Current, Power, PF, Voltage, etc.)
+│       ├── ATM90E26.c            # Main energy sensor (Current, Power, PF, Voltage, etc.)
 │       └── include/
-│           └── pzem_sensor.h
+│           └── ATM90E26.h
 │
 └── server/                          # Web server and frontend files
     ├── meter_http_server/

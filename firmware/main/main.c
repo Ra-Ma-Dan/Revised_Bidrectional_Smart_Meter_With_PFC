@@ -5,7 +5,7 @@
 #include "esp_err.h"
 #include "freertos/queue.h"
 
-#include "pzem_sensor.h"
+#include "ATM90E26.h"
 #include "my_gpio.h"
 #include "my_i2c.h"
 #include "my_wifi.h"
@@ -20,7 +20,7 @@ pzem_data_t live_pfc_data;
 
 //1 Read Parameters form Sensor
 void energy_sensor_task(void *pvParameters) {
-    pzem_data_t readings;
+    atm90e26_data_t readings;
 
     while (1) {
         //if (pzem_read_data(&readings) == ESP_OK) {

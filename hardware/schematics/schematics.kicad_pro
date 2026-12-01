@@ -60,7 +60,7 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.5,
+          "min_clearance": 0.35,
           "min_island_area": 10.0,
           "min_thickness": 0.25,
           "pad_connection": 1,
@@ -69,7 +69,13 @@
           "thermal_relief_spoke_width": 0.5
         }
       },
-      "diff_pair_dimensions": [],
+      "diff_pair_dimensions": [
+        {
+          "gap": 0.0,
+          "via_gap": 0.0,
+          "width": 0.0
+        }
+      ],
       "drc_exclusions": [],
       "meta": {
         "version": 2
@@ -206,7 +212,12 @@
           "td_width_to_size_filter_ratio": 0.9
         }
       ],
-      "track_widths": [],
+      "track_widths": [
+        0.0,
+        0.3,
+        0.8,
+        1.0
+      ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
           "corner_radius_percentage": 80,
@@ -233,7 +244,12 @@
           "spacing": 0.6
         }
       },
-      "via_dimensions": [],
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        }
+      ],
       "zones_allow_external_fillets": false
     },
     "ipc2581": {
@@ -526,7 +542,7 @@
         "tuning_profile": ""
       },
       {
-        "clearance": 3.0,
+        "clearance": 1.0,
         "name": "MAINS_HV",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2,
@@ -535,19 +551,22 @@
         "tuning_profile": ""
       },
       {
-        "clearance": 0.3,
+        "clearance": 0.2,
         "name": "P_SELV",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.8,
+        "track_width": 0.3,
         "tuning_profile": ""
       }
     ],
     "meta": {
       "version": 5
     },
-    "net_colors": {},
+    "net_colors": {
+      "GND_HOT": "rgb(107, 255, 23)",
+      "GND_SELV": "rgb(16, 1, 255)"
+    },
     "netclass_assignments": {},
     "netclass_patterns": [
       {
@@ -563,7 +582,7 @@
         "pattern": "MAINS_N"
       },
       {
-        "netclass": "MAINS_HV",
+        "netclass": "P_SELV",
         "pattern": "GND_HOT"
       },
       {
@@ -597,6 +616,10 @@
       {
         "netclass": "P_SELV",
         "pattern": "+3V3_SELV"
+      },
+      {
+        "netclass": "MAINS_HV",
+        "pattern": "caps_terminal_L"
       }
     ]
   },
@@ -741,7 +764,7 @@
         "uuid": "b810f843-2be9-4bb4-80df-64e97cd1c4e8"
       }
     ],
-    "used_designators": "#FLG1-2,C1-19,D1-11,F1,J1-10,K1-7,Q1-14,R1-55,SW1-2,U1-6,Y1",
+    "used_designators": "#FLG1-2,C1-19,D1-11,F1,J1-10,K1-7,Q1-14,R1-55,SW1-2,U1-7,Y1",
     "variants": []
   },
   "sheets": [
