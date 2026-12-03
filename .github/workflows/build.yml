@@ -24,7 +24,7 @@ jobs:
           cd firmware
           idf.py set-target esp32s3
 
-      - name: Compile Smart Watch Application
+      - name: Compile Smart Bidirectional Energy Meter
         run: |
           . /opt/esp/idf/export.sh
           cd firmware

@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include "esp_err.h"
-#include "driver\spi_master.h"
+#include "driver/spi_master.h"
 
 #define ATM_SPI_HOST    SPI2_HOST
 #define ATM_CLK_SPEED   200000

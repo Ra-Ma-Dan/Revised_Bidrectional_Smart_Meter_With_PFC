@@ -1,6 +1,8 @@
 #ifndef LCD_DISPLAY_H
 #define LCD_DISPLAY_H
 
+#include <stdbool.h>
+
 #define LCD_ADDR 0x27
 
 #define LCD_REG_SELECT 0b00000001
